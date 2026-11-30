@@ -4,6 +4,7 @@
 FFT_SIZE = 4096          # samples per FFT (~85 ms at 48 kHz); bigger = finer bass detail
 CALLBACK_FRAMES = 512    # samples delivered per audio callback
 STALE_AFTER = 0.15       # seconds without new audio before the buffer is treated as silence
+FALLBACK_RATE = 48000    # sample rate assumed when no audio device could be opened
 
 # ---------------------------------------------------------------- spectrum
 BAR_COUNTS = [16, 24, 32, 48, 64, 80, 96, 112, 128]   # steps for the , and . keys
@@ -36,12 +37,48 @@ BEAT_COOLDOWN = 0.22             # minimum seconds between beats (caps at ~270 B
 BEAT_MIN_ENERGY = 1e-6           # ignore near-silence
 PULSE_DECAY = 5.0                # how fast beat effects fade (higher = shorter, ~1/x seconds)
 
-# ---------------------------------------------------------------- display
+# ---------------------------------------------------------------- topographic mode
+TOPO_RINGS = 34          # number of contour lines
+TOPO_POINTS = 360        # points per line (smoothness)
+TOPO_R0 = 0.07           # innermost ring radius, as a fraction of the window's short side
+TOPO_SPACING = 0.0088    # distance between rings, same units
+TOPO_MIN_GAP = 0.35      # rings never get closer than this fraction of the spacing (they never cross)
+TOPO_SMOOTHNESS = 9      # how many "lobes" of detail the music can carve (lower = rounder)
+TOPO_RESPONSE = 0.06     # seconds for the inner ring to follow the music
+TOPO_RIPPLE_HZ = 24      # how fast shapes travel outward (rings per second)
+TOPO_RIPPLE_DECAY = 0.985# each ring keeps this much of the shape of the one inside it
+TOPO_AUDIO_AMP = 0.09    # how far the music pushes the lines
+TOPO_PULSE_AMP = 0.018   # how far a beat pushes the rings outward
+TOPO_PULSE_REACH = 14.0  # how many rings deep a beat is felt (bigger = the whole field moves together)
+TOPO_MINOR_DIM = 0.62    # brightness of ordinary contours relative to index contours
+TOPO_SPIN = 0.02         # slow rotation, radians per second
+TOPO_INDEX_EVERY = 5     # every Nth line is a brighter "index contour", like on a real map
+TOPO_OUTER_DIM = 0.22    # brightness of the outermost line relative to the innermost
+# Slow organic drift, so the field flows even in silence:
+# (lobes, amount, speed in rad/s, twist per ring in rad)
+TOPO_DRIFT = [(4, 0.11, 0.22, 0.055), (3, 0.05, -0.15, -0.04),
+              (6, 0.025, 0.35, 0.08), (2, 0.04, 0.09, 0.02)]
+
+# ---------------------------------------------------------------- look
 FPS = 60
 WINDOW_SIZE = (1280, 720)
-BACKGROUND = (8, 8, 14)
+BORDERLESS = True                # no Windows title bar; drag empty space to move the window
+APP_NAME = "Contour"
+BACKGROUND = (30, 31, 35)        # graphite
+DOT_COLOR = (52, 53, 60)
+DOT_SPACING = 28                 # pixels between grid dots
+DOT_RADIUS = 1.2
+VIGNETTE = 0.28                  # how much darker the corners are
 TRAIL_ALPHA = 55                 # 0-255: lower = longer motion trails
-FLASH_STRENGTH = 0.22            # brightness of the background flash on a beat
-GLOW_LAYERS = [(6, 0.55), (18, 0.45)]   # (shrink factor, strength): small = tight glow, big = wide halo
+FLASH_STRENGTH = 0.05            # brightness of the background flash on a beat
+GLOW_LAYERS = [(6, 0.42), (18, 0.32)]   # (shrink factor, strength): small = tight glow, big = wide halo
 GLOW_BEAT_BOOST = 0.8            # extra glow on a beat
-MODES = ["bars", "mirrored", "circular", "waveform"]
+# Glow suits thin lines; on big filled shapes it washes colors out to white, so it's scaled per style.
+GLOW_PER_MODE = {"topo": 1.0, "waveform": 1.0, "circular": 0.6, "bars": 0.35, "mirrored": 0.35}
+HUD_VISIBLE_FOR = 3.0            # seconds the on-screen info stays after a key press
+HUD_FADE = 0.6                   # seconds it takes to fade out
+TRANSITION_TIME = 0.55           # settings screen -> visualizer animation, seconds
+
+MODES = ["topo", "bars", "mirrored", "circular", "waveform"]
+MODE_LABELS = {"topo": "Topographic", "bars": "Bars", "mirrored": "Mirrored",
+               "circular": "Radial", "waveform": "Waveform"}

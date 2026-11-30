@@ -102,3 +102,45 @@ class AudioCapture:
 
     def __exit__(self, *exc):
         self.close()
+
+
+class AudioSource:
+    """Keeps one capture open and lets the settings screen switch between system
+    audio and the microphone. If a device can't be opened, it reads silence and
+    `error` says why, instead of crashing the app."""
+
+    def __init__(self, use_mic=False):
+        self._capture = None
+        self.error = None
+        self.use_mic = None
+        self.open(use_mic)
+
+    def open(self, use_mic):
+        if use_mic == self.use_mic:
+            return                  # already open (or already failed: don't retry every frame)
+        self.close()
+        self.use_mic = use_mic
+        try:
+            self._capture = AudioCapture(use_mic=use_mic)
+            self.error = None
+        except Exception as e:      # no device, driver error, missing package...
+            self._capture = None
+            self.error = str(e)
+
+    @property
+    def rate(self):
+        return self._capture.rate if self._capture else config.FALLBACK_RATE
+
+    @property
+    def device_name(self):
+        return self._capture.device_name if self._capture else "No audio device"
+
+    def read(self):
+        if self._capture is None:
+            return np.zeros(config.FFT_SIZE, dtype=np.float32)
+        return self._capture.buffer.read()
+
+    def close(self):
+        if self._capture is not None:
+            self._capture.close()
+            self._capture = None
