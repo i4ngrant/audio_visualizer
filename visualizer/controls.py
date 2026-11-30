@@ -1,4 +1,5 @@
-"""Keyboard controls. Rebind keys by editing KEYMAP; actions are handled in app.py.
+"""Keyboard controls for the visualizer. Rebind keys by editing KEYMAP;
+actions are handled in app.py.
 
 The defaults avoid arrow keys so they work on compact keyboards. The arrows
 are bound too, as alternates, for keyboards that have them.
@@ -6,7 +7,8 @@ are bound too, as alternates, for keyboards that have them.
 import pygame
 
 KEYMAP = {
-    pygame.K_ESCAPE: "quit",
+    pygame.K_ESCAPE: "settings",
+    pygame.K_q: "quit",
     pygame.K_SPACE: "next_mode",
     pygame.K_c: "next_palette",
     pygame.K_PERIOD: "more_bars",
@@ -26,8 +28,21 @@ KEYMAP = {
     pygame.K_LEFTBRACKET: "fewer_beats",
     pygame.K_t: "toggle_trails",
     pygame.K_f: "toggle_fullscreen",
-    pygame.K_h: "toggle_help",
+    pygame.K_h: "toggle_keys",
 }
 
-HELP_LINE = ("SPACE mode  C colors  , . bars  - = sens  A autogain  G glow  "
-             "B beat  [ ] beat sens  T trails  F full  H hide  ESC quit")
+# Shown in the key panel (press H). (keys, what they do)
+KEY_HELP = [
+    (["Space"], "Next style"),
+    (["C"], "Next colors"),
+    ([",", "."], "Less or more detail"),
+    (["-", "="], "Sensitivity"),
+    (["A"], "Auto gain"),
+    (["G"], "Glow"),
+    (["B"], "Beat effects"),
+    (["[", "]"], "Beat detection"),
+    (["T"], "Trails"),
+    (["F"], "Full screen"),
+    (["Esc"], "Back to settings"),
+    (["Q"], "Quit"),
+]
